@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Personal Agent OS Ticket",
+  "type": "object",
+  "required": ["id", "type", "title", "area", "status"],
+  "properties": {
+    "type": {"const": "ticket"},
+    "status": {"enum": ["inbox", "queued", "in_progress", "waiting", "deferred", "done", "cancelled"]},
+    "waiting_type": {"enum": ["person", "event", "time", "agent", "external", null]},
+    "waiting_for": {"type": ["string", "null"]},
+    "resume_after": {"type": ["string", "null"]},
+    "priority": {
+      "type": ["object", "null"],
+      "required": ["urgent", "important"],
+      "properties": {"urgent": {"type": "boolean"}, "important": {"type": "boolean"}}
+    }
+  }
+}

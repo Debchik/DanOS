@@ -1,0 +1,19 @@
+# The live personal Vault is user data, not application source.
+PersonalOS/
+
+# Developer Mode runtime state and disposable worktrees.
+.danos-dev/
+.danos-worktrees/
+
+# Python and packaging artefacts.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# Local editor and environment files.
+.DS_Store
+.env
+.venv/
+venv/

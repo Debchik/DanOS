@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Personal Agent OS Project",
+  "type": "object",
+  "required": ["id", "type", "title", "area", "status"],
+  "properties": {
+    "type": {"const": "project"},
+    "status": {"enum": ["planned", "active", "waiting", "completed", "cancelled", "archived"]}
+  }
+}

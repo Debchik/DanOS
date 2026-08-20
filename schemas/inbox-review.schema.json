@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Personal Agent OS Inbox Review Session",
+  "type": "object",
+  "required": ["id", "type", "status", "started_at", "items_total", "items_processed"],
+  "properties": {
+    "type": {"const": "inbox-review"},
+    "status": {"enum": ["active", "completed"]},
+    "items_total": {"type": "integer", "minimum": 0},
+    "items_processed": {"type": "integer", "minimum": 0},
+    "current_item_id": {"type": ["string", "null"]}
+  }
+}
