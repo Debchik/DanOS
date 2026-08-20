@@ -206,6 +206,15 @@ no database: every confirmed write uses `Vault` atomic writes, audit events and
 index refreshes. Inbox Review sessions live in `04_Reviews/Inbox` and contain
 only a cursor/snapshot, never duplicated Inbox bodies or Ticket state.
 
+Developer Mode is intentionally outside that path. Its FastAPI Developer API
+uses `DeveloperSessionManager`, which stores session metadata in
+`.danos-dev/`, passes only sanitized UI implementation context to local Codex,
+and writes application changes only in disposable Git worktrees. It has no
+access to Vault entities, Planner context, Calendar data, or external tools.
+An accepted session is a commit on `dev/DEV-####`; unaccepted sessions can be
+removed with their worktree and branch without touching the running `dev/*`
+branch or the default branch.
+
 Optional layers:
 
 - Obsidian Bases / Dataview;

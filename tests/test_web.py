@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -66,6 +67,19 @@ class WebApiTest(unittest.TestCase):
         response = self.client.get(f"/api/tickets/{ticket['id']}")
         self.assertEqual(response.status_code, 200)
         self.assertIn("priority", response.json())
+
+    def test_shell_loads_developer_inspector_and_marked_component(self):
+        self.assertIn("/assets/developer.js", self.client.get("/").text)
+        source = (Path(__file__).parents[1] / "danos" / "static" / "app.js").read_text(encoding="utf-8")
+        self.assertIn('data-dev-component="TodayTicketCard"', source)
+
+    def test_developer_request_keeps_personal_payload_out_of_session(self):
+        response = self.client.post("/dev/sessions", json={
+            "instruction": "Сделай карточку компактнее",
+            "ui_context": {"route": "#today", "dom_summary": "<article>Private title</article>"},
+        })
+        self.assertEqual(response.status_code, 201)
+        self.assertNotIn("Private title", response.json()["ui_context"]["dom_summary"])
 
 
 if __name__ == "__main__":

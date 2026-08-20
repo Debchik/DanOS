@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .developer_sessions import DeveloperSessionManager
 from .services import PersonalOSService, entity_payload
 from .storage import Vault
 
@@ -48,11 +49,22 @@ class ReviewRequest(BaseModel):
     weekly_focus_projects: list[str] = []
 
 
+class DeveloperSessionRequest(BaseModel):
+    instruction: str = Field(min_length=1, max_length=20_000)
+    ui_context: dict[str, Any] = Field(default_factory=dict)
+
+
+class DeveloperMessageRequest(BaseModel):
+    instruction: str = Field(min_length=1, max_length=20_000)
+
+
 def create_app(vault_path: str | Path = "PersonalOS") -> FastAPI:
     vault = Vault(vault_path)
     vault.initialize()
     service = PersonalOSService(vault)
+    developer_sessions = DeveloperSessionManager(Path(__file__).resolve().parents[1])
     app = FastAPI(title="Personal OS", version="0.2.0", docs_url=None, redoc_url=None)
+    app.state.developer_sessions = developer_sessions
     static_dir = Path(__file__).with_name("static")
     app.mount("/assets", StaticFiles(directory=static_dir), name="assets")
 
@@ -63,6 +75,8 @@ def create_app(vault_path: str | Path = "PersonalOS") -> FastAPI:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         except PermissionError as exc:
             raise HTTPException(status_code=403, detail=str(exc)) from exc
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -141,6 +155,38 @@ def create_app(vault_path: str | Path = "PersonalOS") -> FastAPI:
     def planner_query(request: PlannerRequest):
         scope = {"entity_id": request.entity_id, "query": request.query} if request.entity_id else None
         return invoke(lambda: service.ask_planner(request.message, scope))
+
+    @app.get("/dev/sessions")
+    def list_developer_sessions():
+        return [session.data for session in developer_sessions.list()]
+
+    @app.post("/dev/sessions", status_code=201)
+    def create_developer_session(request: DeveloperSessionRequest):
+        return invoke(lambda: developer_sessions.create(request.model_dump()).data)
+
+    @app.get("/dev/sessions/{session_id}")
+    def developer_session(session_id: str):
+        return invoke(lambda: developer_sessions.get(session_id).data)
+
+    @app.post("/dev/sessions/{session_id}/message")
+    def developer_message(session_id: str, request: DeveloperMessageRequest):
+        return invoke(lambda: developer_sessions.append_message(session_id, request.instruction).data)
+
+    @app.post("/dev/sessions/{session_id}/run")
+    def run_developer_session(session_id: str):
+        return invoke(lambda: developer_sessions.run(session_id).data)
+
+    @app.get("/dev/sessions/{session_id}/diff")
+    def developer_diff(session_id: str):
+        return invoke(lambda: developer_sessions.diff(session_id))
+
+    @app.post("/dev/sessions/{session_id}/accept")
+    def accept_developer_session(session_id: str):
+        return invoke(lambda: developer_sessions.accept(session_id).data)
+
+    @app.post("/dev/sessions/{session_id}/rollback")
+    def rollback_developer_session(session_id: str):
+        return invoke(lambda: developer_sessions.rollback(session_id).data)
 
     return app
 

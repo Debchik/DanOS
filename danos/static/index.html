@@ -7,8 +7,9 @@
     <link rel="stylesheet" href="/assets/styles.css">
   </head>
   <body>
-    <header class="topbar"><a class="brand" href="#today">Personal OS</a><nav aria-label="Основная навигация"><a href="#today">Сегодня</a><a href="#inbox">Inbox</a><a href="#week">На этой неделе</a><a href="#projects">Проекты</a><a href="#reviews">Обзоры</a><a href="#areas">Areas</a><a href="#knowledge">Knowledge</a></nav></header>
-    <main id="app" aria-live="polite"><section class="capture"><label>Что у тебя появилось?</label><p>Загрузка рабочего контекста…</p></section></main>
+    <header class="topbar"><a class="brand" href="#today">Personal OS</a><nav aria-label="Основная навигация"><a href="#today">Сегодня</a><a href="#inbox">Inbox</a><a href="#week">На этой неделе</a><a href="#projects">Проекты</a><a href="#reviews">Обзоры</a><a href="#areas">Areas</a><a href="#knowledge">Knowledge</a></nav><button id="developer-mode-toggle" class="secondary">Developer Mode: OFF</button></header>
+    <div class="app-layout"><main id="app" aria-live="polite"><section class="capture"><label>Что у тебя появилось?</label><p>Загрузка рабочего контекста…</p></section></main><aside id="developer-sidebar" hidden aria-label="Developer Mode"></aside></div>
+    <script type="module" src="/assets/developer.js"></script>
     <script type="module" src="/assets/app.js"></script>
   </body>
 </html>

@@ -188,3 +188,19 @@ and scoped Planner recommendations. Markdown/YAML remains canonical; the Web
 server adds no alternate task database. Calendar events are readable in Today;
 Calendar writes still require explicit approved operations and are not
 scheduled automatically by Planner.
+
+### In-app Developer Mode
+
+Developer Mode is a separate, local coding workflow — not the Planner Agent.
+Press `Ctrl+Shift+D` or use the `Developer Mode` toggle, then `Ctrl` + right
+click a marked component. The sidebar sends a sanitized structural component
+description and your Russian instruction to a local `codex exec` session; it
+does not send Vault text, Ticket bodies, Calendar details, names, or Knowledge
+Note content.
+
+Developer sessions are stored outside the Vault in `.danos-dev/`. A request
+only runs from a clean non-default `dev/*` branch and edits a disposable
+`dev/DEV-####` Git worktree. It runs the Python and JavaScript checks, starts a
+preview backed by an empty disposable Vault, exposes a diff, and supports Keep
+or Rollback. Keep creates a commit only on the session branch; it never merges
+or pushes to `main` automatically.

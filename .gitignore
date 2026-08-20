@@ -4,6 +4,7 @@ PersonalOS/
 # Developer Mode runtime state and disposable worktrees.
 .danos-dev/
 .danos-worktrees/
+.danos-preview-vault/
 
 # Python and packaging artefacts.
 __pycache__/
